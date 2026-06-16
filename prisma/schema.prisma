@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Pembacaan sensor dari ESP32 (suhu, kelembapan, amonia + hasil klasifikasi)
+model SensorReading {
+  id             Int      @id @default(autoincrement())
+  temperature    Float
+  humidity       Float
+  ammonia        Float
+  thiValue       Float
+  thiStatus      String
+  tempStatus     String
+  humidityStatus String
+  ammoniaStatus  String
+  overallStatus  String
+  deviceId       String   @default("ESP32-01")
+  createdAt      DateTime @default(now())
+
+  notifications  Notification[]
+
+  @@index([createdAt])
+  @@index([deviceId])
+}
+
+// Riwayat notifikasi peringatan yang dikirim ke Telegram
+model Notification {
+  id        Int       @id @default(autoincrement())
+  readingId Int
+  reading   SensorReading @relation(fields: [readingId], references: [id], onDelete: Cascade)
+  type      String
+  message   String    @db.Text
+  isSent    Boolean   @default(false)
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([readingId])
+  @@index([createdAt])
+}
+
+// Akun pengguna dashboard (admin & petugas kandang)
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  name      String
+  role      Role     @default(PETUGAS)
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  PETUGAS
+}
+
+// Konfigurasi threshold sensor (dinamis, bisa diubah Admin via /settings)
+model ThresholdConfig {
+  id               Int      @id @default(autoincrement())
+
+  // Threshold Suhu (°C)
+  tempMin          Float    @default(18)
+  tempMax          Float    @default(25)
+
+  // Threshold Kelembapan (%)
+  humidityMin      Float    @default(60)
+  humidityMax      Float    @default(70)
+
+  // Threshold Amonia (ppm)
+  ammoniaSafe      Float    @default(10)   // di bawah ini = Aman
+  ammoniaWarning   Float    @default(25)   // di bawah ini = Waspada, di atas = Berbahaya
+
+  updatedAt        DateTime @updatedAt
+  updatedBy        String?  // username yang terakhir mengubah
+
+  @@map("threshold_config")
+}

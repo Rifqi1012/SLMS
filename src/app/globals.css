@@ -2,26 +2,147 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Google Fonts ────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap');
+
+/* ── Digital-7 Font (LCD seven-segment display) ──────────────── */
+@font-face {
+  font-family: 'Digital-7';
+  src: url('./fonts/digital7-mono-italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ── CSS Variables ───────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #F0F0F0;
+  --foreground: #1A1C1C;
+  --surface: #F0F0F0;
+  --surface-card: #FFFFFF;
+  --primary: #10B981;
+  --primary-dark: #006C49;
+  --warning: #D97706;
+  --danger: #E11D48;
+  --neu-light: #F8F8F8;
+  --neu-dark: #E8E8E8;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* ── Base Styles ─────────────────────────────────────────────── */
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+/* ── Scrollbar Styling ───────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #BBCABF;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #6C7A71;
+}
+
+/* ── Utility Classes ─────────────────────────────────────────── */
 @layer utilities {
   .text-balance {
     text-wrap: balance;
   }
+
+  /* Sensor value LCD-style — Digital-7 mono italic */
+  .sensor-value {
+    font-family: 'Digital-7', monospace;
+    font-style: italic;
+    letter-spacing: 0.04em;
+  }
+
+  /* Neomorphic card base */
+  .neu-card {
+    background: #F0F0F0;
+    border-radius: 20px;
+    box-shadow:
+      6px 6px 14px rgba(0,0,0,0.08),
+      -6px -6px 14px rgba(255,255,255,0.90);
+  }
+
+  /* Neomorphic inset (for inputs) */
+  .neu-inset {
+    background: #E8E8E8;
+    border-radius: 12px;
+    box-shadow:
+      inset 3px 3px 6px rgba(0,0,0,0.06),
+      inset -3px -3px 6px rgba(255,255,255,0.80);
+  }
+
+  /* Neomorphic flat bar */
+  .neu-flat {
+    background: #FFFFFF;
+    box-shadow:
+      0 1px 3px rgba(0,0,0,0.04),
+      0 -1px 2px rgba(255,255,255,0.7);
+  }
+
+  /* Label caps utility matching Stitch's label-sm */
+  .label-caps {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+}
+
+/* ── Animations ──────────────────────────────────────────────── */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, #E8E8E8 25%, #F0F0F0 50%, #E8E8E8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Status dot glow */
+.status-dot-glow {
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* Fade in */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Slide up (for modals/drawers) */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-slide-up {
+  animation: slideUp 0.25s ease-out;
+}
+
+/* Modal scale-in (untuk dialog alert/konfirmasi reusable) */
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.animate-modal-in {
+  animation: modalIn 0.2s ease-out;
 }
